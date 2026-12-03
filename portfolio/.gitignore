@@ -1,0 +1,4 @@
+*.db
+02-edicao-video/saida/
+04-disparos/log_disparos.csv
+__pycache__/

@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Método Exemplo — Página de vendas (modelo de portfólio)</title>
+<meta name="description" content="Modelo de página de vendas com variação para público frio e quente.">
+<style>
+  :root{--bg:#0f1115;--fg:#f4f4f5;--mut:#a1a1aa;--acc:#22c55e;--card:#181b22}
+  *{box-sizing:border-box}body{margin:0;font:17px/1.6 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--fg)}
+  main{max-width:720px;margin:auto;padding:24px 20px 96px}
+  h1{font-size:clamp(28px,6vw,42px);line-height:1.15;margin:.4em 0}
+  h2{font-size:24px;margin-top:2em}
+  .tag{display:inline-block;background:#27272a;color:var(--mut);padding:4px 10px;border-radius:99px;font-size:13px}
+  .cta{display:block;text-align:center;background:var(--acc);color:#04120a;font-weight:800;font-size:19px;
+       padding:18px;border-radius:12px;text-decoration:none;margin:24px 0}
+  .card{background:var(--card);border-radius:12px;padding:16px 20px;margin:12px 0}
+  .preco s{color:var(--mut)} .preco strong{font-size:34px}
+  .fixo{position:fixed;left:0;right:0;bottom:0;padding:10px 16px;background:rgba(15,17,21,.95);display:none}
+  .fixo .cta{margin:0;padding:14px}
+  [data-publico]{display:none}
+  body.frio [data-publico~="frio"], body.quente [data-publico~="quente"]{display:block}
+  details{background:var(--card);border-radius:10px;padding:12px 16px;margin:8px 0}
+  img{max-width:100%;height:auto}
+</style>
+</head>
+<body>
+<main>
+  <span class="tag" id="escassez">Turma 3 · Carrinho aberto até domingo, 23h59</span>
+
+  <!-- PÚBLICO FRIO: ainda não conhece o expert → precisa de problema, prova e autoridade -->
+  <section data-publico="frio">
+    <h1>Você posta todo dia e mesmo assim não vende? O problema não é o conteúdo.</h1>
+    <p>Em 6 semanas você monta um funil simples que transforma seguidores em clientes — sem depender de viralizar.</p>
+    <a class="cta" data-evento="cta_hero" href="#oferta">Quero ver como funciona</a>
+    <h2>Por que isso acontece</h2>
+    <p>[Agitação do problema com dados/histórias reais do expert.]</p>
+    <h2>Quem está por trás</h2>
+    <div class="card">[Autoridade do expert: trajetória, resultados verificáveis, mídia.]</div>
+    <h2>Resultados de alunos</h2>
+    <div class="card">[Depoimentos reais, com autorização, nome e contexto.]</div>
+  </section>
+
+  <!-- PÚBLICO QUENTE: veio do CPL / grupo de WhatsApp → direto à oferta, objeções e urgência -->
+  <section data-publico="quente">
+    <h1>As inscrições da Turma 3 estão abertas.</h1>
+    <p>Você assistiu às aulas. Agora é a hora de aplicar com acompanhamento.</p>
+    <a class="cta" data-evento="cta_hero" href="#oferta">Garantir minha vaga</a>
+  </section>
+
+  <h2>O que você recebe</h2>
+  <div class="card">✅ Módulo 1 — Diagnóstico do perfil</div>
+  <div class="card">✅ Módulo 2 — Oferta e posicionamento</div>
+  <div class="card">✅ Módulo 3 — Funil de conteúdo para vendas</div>
+  <div class="card">🎁 Bônus de ação rápida (só até a 1ª noite)</div>
+
+  <section id="oferta">
+    <h2>Investimento</h2>
+    <div class="card preco">
+      <p><s>De R$ 1.497</s></p>
+      <p><strong>12x de R$ 99,70</strong><br>ou R$ 997 à vista</p>
+      <a class="cta" data-evento="cta_checkout" id="checkout" href="https://pay.exemplo.com/checkout/XXXX">Quero entrar agora</a>
+      <p style="color:var(--mut);font-size:14px">Garantia incondicional de 7 dias.</p>
+    </div>
+  </section>
+
+  <h2>Perguntas frequentes</h2>
+  <details><summary>Serve para quem está começando?</summary><p>[Resposta]</p></details>
+  <details data-publico="quente"><summary>Vou ter acesso às gravações do CPL?</summary><p>[Resposta]</p></details>
+  <details><summary>Como funciona a garantia?</summary><p>[Resposta]</p></details>
+</main>
+<div class="fixo" id="fixo"><a class="cta" data-evento="cta_fixo" href="#oferta">Garantir vaga — R$ 997</a></div>
+
+<script>
+/* 1) Público: ?publico=quente|frio, ou inferido pela UTM (remarketing, email, whatsapp, grupo = quente) */
+const q = new URLSearchParams(location.search);
+const quentes = /remarketing|email|whatsapp|grupo|cpl/i;
+const publico = q.get('publico') || (quentes.test((q.get('utm_source')||'') + (q.get('utm_campaign')||'')) ? 'quente' : 'frio');
+document.body.classList.add(publico);
+
+/* 2) Repassa UTMs ao checkout (atribuição de venda por canal: ROAS de e-mail/WhatsApp/Meta) */
+const ck = document.getElementById('checkout'); const url = new URL(ck.href);
+['utm_source','utm_medium','utm_campaign','utm_content','utm_term','src'].forEach(k => q.get(k) && url.searchParams.set(k, q.get(k)));
+url.searchParams.set('publico', publico); ck.href = url;
+
+/* 3) Eventos: Meta Pixel (fbq) e GA4 (gtag) se instalados; senão vai para o console */
+function track(nome, extra = {}) {
+  const d = { publico, ...extra };
+  window.fbq && fbq('trackCustom', nome, d);
+  window.gtag && gtag('event', nome, d);
+  console.log('[track]', nome, d);
+}
+track('ViewContent');
+document.querySelectorAll('[data-evento]').forEach(a => a.addEventListener('click', () => {
+  track(a.dataset.evento);
+  if (a.dataset.evento === 'cta_checkout') { window.fbq && fbq('track', 'InitiateCheckout'); }
+}));
+/* Profundidade de rolagem 25/50/75/100 — mostra onde o público frio abandona */
+const marcos = new Set();
+addEventListener('scroll', () => {
+  const p = Math.round(100 * (scrollY + innerHeight) / document.body.scrollHeight);
+  [25, 50, 75, 100].forEach(m => { if (p >= m && !marcos.has(m)) { marcos.add(m); track('scroll_' + m); } });
+  document.getElementById('fixo').style.display = scrollY > 600 ? 'block' : 'none';
+}, { passive: true });
+</script>
+<!-- Instale aqui o Meta Pixel e o GA4 da conta do expert (respeitando consentimento/LGPD). -->
+</body>
+</html>

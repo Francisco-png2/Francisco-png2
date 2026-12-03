@@ -15,6 +15,10 @@ Atualmente, sou estudante de Sistemas de Informação na UFSM Busco constantemen
  <p align="center"><i>“Em terra de saci todo chute é voadora."<br> ~Eu</i></p>
 
 
+
+<h2 align="center">Portfólio — Estrategista Digital com IA</h2>
+<p align="center">Análise de dados de lançamento, edição de vídeo, página de vendas e disparos de e-mail/WhatsApp com Claude Code → <a href="portfolio/">portfolio/</a></p>
+
 <h2 align="center">Minhas competências</h2>
 
 
